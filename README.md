@@ -9,6 +9,12 @@
 
 내려받아 브라우저로 열어도 되며 가상 카드는 설치가 필요 없습니다.
 
+## 바로 가기
+
+- [출입 시연 열기](https://byungku.github.io/Access-Control/)
+- [카드 발급 열기](https://byungku.github.io/Access-Control/issue.html)
+- **[UBV_AC_WebBridge.exe 다운로드](https://github.com/byungku/Access-Control/raw/main/UBV_AC_WebBridge.exe)** (실제 카드를 쓸 때 필요한 Windows 프로그램)
+
 ## 출입 시연: 가상 카드
 
 1. 사용할 카드를 고릅니다. 사원증과 방문증은 문이 열리고, 미등록 카드와 위·변조 카드는 거부됩니다.
