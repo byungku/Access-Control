@@ -1,6 +1,6 @@
 # UBIVELOX 출입통제 웹 시연
 
-리더기 브릿지 실행파일을 우선 다운로드하여 실행해주세요. (UBV_AC_WebBridge.exe)
+리더기 브릿지 실행파일을 우선 다운로드하여 실행해주세요. ([UBV_AC_WebBridge.exe](https://github.com/byungku/Access-Control/raw/main/UBV_AC_WebBridge.exe))
 
 시연 주소: https://byungku.github.io/Access-Control/
 
@@ -8,12 +8,6 @@
 - `issue.html` 카드 발급
 
 내려받아 브라우저로 열어도 되며 가상 카드는 설치가 필요 없습니다.
-
-## 바로 가기
-
-- [출입 시연 열기](https://byungku.github.io/Access-Control/)
-- [카드 발급 열기](https://byungku.github.io/Access-Control/issue.html)
-- **[UBV_AC_WebBridge.exe 다운로드](https://github.com/byungku/Access-Control/raw/main/UBV_AC_WebBridge.exe)** (실제 카드를 쓸 때 필요한 Windows 프로그램)
 
 ## 출입 시연: 가상 카드
 
