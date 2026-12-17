@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="UBIVELOX 카드 출입통제 시연">
+<title>UBIVELOX 출입통제 시연</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A7269'/%3E%3Cpath fill='%23FFD9A0' d='M20 13h24v38H20z'/%3E%3Cpath fill='%23fff' d='M13 13l13 6v38l-13-6zM51 13l-13 6v38l13-6z'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#16242d;--sub:#56666f;--line:#d7dee1;--night:#14222b;--accent:#0a7269;--good:#1b7f45;--bad:#bf3626;--icc:#a9551b;--sam:#4650a0;--state:#6fa9be;--open:1200ms;--ease:cubic-bezier(.65,0,.35,1)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:15px/1.5 "Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:#1d2b33;word-break:keep-all}
+button,input{font:inherit;color:inherit}
+h1,h2,p{margin:0}
+.app{height:100%;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 380px;grid-template-areas:"head head" "stage side"}
+header{grid-area:head;background:var(--night);color:#fff;display:flex;align-items:center;gap:12px;padding:0 20px 0 24px;height:62px}
+header b{font-size:19px}
+header span{color:#a3b3bb}
+header button{margin-left:auto;height:36px;padding:0 14px;border:1px solid #3d525e;border-radius:6px;background:none;color:#e6edf0;cursor:pointer}
+header button:hover{background:#24363f}
+.stage{grid-area:stage;display:flex;flex-direction:column;min-width:0;min-height:0}
+.status{background:#101a20;color:#fff;padding:16px 28px 17px;display:flex;gap:18px}
+.status i{width:6px;border-radius:3px;background:var(--state);transition:background .2s;flex:none}
+.status h1{font-size:28px;line-height:1.3}
+.status p{color:#c5d3d9;min-height:1.5em}
+svg.scene{flex:1;min-height:0;width:100%;display:block}
+aside{grid-area:side;background:#fff;padding:22px 26px;overflow:auto;display:flex;flex-direction:column;gap:20px}
+h2{font-size:16px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{font-weight:700;font-size:16px;padding:0;margin-bottom:10px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cards label{position:relative;display:block;border:1px solid #c3cdd2;border-radius:8px;padding:9px 12px;cursor:pointer}
+.cards label:hover{border-color:#7f9098}
+.cards label:has(:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:#eef7f6}
+.cards label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.cards input{position:absolute;opacity:0}
+.cards b,.cards small{display:block}
+.cards small{font-size:13px;color:var(--sub)}
+.go{width:100%;height:50px;flex:none;border:0;border-radius:8px;background:var(--accent);color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+.go:hover{background:#0c887d}
+.go:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+header :focus-visible{outline-color:#8fd5cd}
+ol,ul{list-style:none;margin:10px 0 0;padding:0}
+.steps li{display:grid;grid-template-columns:26px 50px 1fr auto;align-items:center;height:32px}
+.steps li::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid #a9b7bd}
+.steps li.ok::before{background:var(--good);border-color:var(--good)}
+.steps li.ng::before{background:var(--bad);border-color:var(--bad)}
+.steps em{font-style:normal;font-weight:700;font-size:13px;color:var(--sub)}
+.steps .icc{color:var(--icc)}.steps .sam{color:var(--sam)}
+.steps output{font-size:13px;font-weight:600;color:var(--sub)}
+.steps .ng output{color:var(--bad)}
+.log{flex:1 0 auto;border-top:1px solid var(--line);padding-top:18px;min-height:130px}
+.log li{display:grid;grid-template-columns:74px 1fr auto;height:30px;align-items:center}
+.log time{color:var(--sub);font-variant-numeric:tabular-nums}
+.log .y{color:var(--good)}.log .n{color:var(--bad)}
+.log p{color:var(--sub);margin-top:8px}
+footer{font-size:13px;color:var(--sub);display:grid;gap:10px}
+.sound{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--ink);width:max-content}
+.sound input{width:17px;height:17px;accent-color:var(--accent)}
+
+/* 장면 */
+svg text{font-weight:700}
+.door{transition:transform 1400ms var(--ease)}
+.dim{opacity:.66;transition:opacity 1400ms var(--ease)}
+.spill{opacity:0;transform:scaleX(.04);transform-origin:500px 490px;transition:opacity 1400ms var(--ease),transform 1400ms var(--ease)}
+.lamp{fill:#df5a48;transition:fill .2s}
+.ring{stroke:#6fa9be;transition:stroke .2s;transform-origin:802px 307px}
+.card{cursor:pointer;transform:translate(821px,557px) rotate(-8deg);transition:transform 650ms var(--ease)}
+.glow{opacity:0}
+.scene.open .dl{transform:translateX(-182px)}.scene.open .dr{transform:translateX(182px)}
+.scene.open .door,.scene.open .dim,.scene.open .spill{transition-duration:var(--open)}
+.scene.open .dim{opacity:0}.scene.open .spill{opacity:.62;transform:none}.scene.open .lamp{fill:#3ccb86}
+.scene.busy .card{transform:translate(802px,350px) scale(.82);transition-duration:420ms}
+.scene.busy .ring{stroke:#f2b84b;stroke-dasharray:42 140;animation:spin .9s linear infinite}
+.scene.good .ring{stroke:#3ccb86}.scene.bad .ring{stroke:#f0604d}
+.scene.good .glow,.scene.bad .glow{animation:glow 1.5s ease-in}
+.scene.good .glow{fill:url(#gg)}.scene.bad .glow{fill:url(#gb)}
+.scene.bad:not(.open) .door{animation:shake .33s linear}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{from{opacity:1}to{opacity:0}}
+@keyframes shake{16%,50%{transform:translateX(3px)}33%,66%{transform:translateX(-3px)}}
+
+.app:fullscreen{grid-template:minmax(0,1fr)/minmax(0,1fr) 380px;grid-template-areas:"stage side";background:#1d2b33}
+.app:fullscreen header{display:none}
+@media (max-width:860px){
+ html,body{height:auto}
+ .app{height:auto;display:block}
+ header{height:54px;padding:0 16px}
+ header button{display:none}
+ .status{padding:14px 16px}
+ .status h1{font-size:22px}
+ svg.scene{height:auto;aspect-ratio:640/540}
+ aside{padding:18px 16px 24px}
+ .log{flex:none}
+}
+@media (prefers-reduced-motion:reduce){.door,.dim,.spill,.card{transition-duration:.01s!important}.ring,.glow,.door{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header><b>UBIVELOX</b><span>출입통제 시연</span><button id="full" type="button" hidden>전체 화면</button></header>
+
+<main class="stage">
+ <div class="status" role="status"><i id="mark"></i><div><h1 id="big">카드를 대 주세요</h1><p id="sub">카드를 고르고 출입 인증을 누르세요.</p></div></div>
+ <svg class="scene" id="scene" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid meet" role="img" aria-label="카드 단말기가 있는 출입문">
+  <defs>
+   <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#2c3d47"/><stop offset="1" stop-color="#1d2b33"/></linearGradient>
+   <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#223039"/><stop offset="1" stop-color="#131c22"/></linearGradient>
+   <linearGradient id="beam" x2="0" y2="1"><stop stop-color="#d9eef5" stop-opacity=".16"/><stop offset=".85" stop-color="#d9eef5" stop-opacity="0"/></linearGradient>
+   <linearGradient id="warm" x2="0" y2="1"><stop stop-color="#ffd9a0" stop-opacity=".9"/><stop offset="1" stop-color="#ffd9a0" stop-opacity=".1"/></linearGradient>
+   <linearGradient id="metal"><stop stop-color="#73868f"/><stop offset=".04" stop-color="#92a4ac"/><stop offset=".5" stop-color="#5d6f78"/><stop offset=".96" stop-color="#92a4ac"/><stop offset="1" stop-color="#63757e"/></linearGradient>
+   <linearGradient id="ceil" x2="0" y2="1"><stop stop-color="#e4cda6"/><stop offset="1" stop-color="#f7e6c8"/></linearGradient>
+   <linearGradient id="wl"><stop stop-color="#b98f5d"/><stop offset="1" stop-color="#ebcfa2"/></linearGradient>
+   <linearGradient id="wr" x1="1" x2="0"><stop stop-color="#b98f5d"/><stop offset="1" stop-color="#ebcfa2"/></linearGradient>
+   <linearGradient id="hall" x2="0" y2="1"><stop stop-color="#d9b482"/><stop offset="1" stop-color="#94683e"/></linearGradient>
+   <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#a9c6d0" stop-opacity=".36"/><stop offset=".5" stop-color="#88a9b5" stop-opacity=".24"/><stop offset="1" stop-color="#94b3be" stop-opacity=".33"/></linearGradient>
+   <linearGradient id="term" x2="1" y2="1"><stop stop-color="#1b262c"/><stop offset="1" stop-color="#080d10"/></linearGradient>
+   <linearGradient id="plastic" x2="1" y2="1"><stop stop-color="#fafcfc"/><stop offset="1" stop-color="#d3dfe3"/></linearGradient>
+   <radialGradient id="gg"><stop stop-color="#3ccb86" stop-opacity=".6"/><stop offset="1" stop-color="#3ccb86" stop-opacity="0"/></radialGradient>
+   <radialGradient id="gb"><stop stop-color="#f0604d" stop-opacity=".6"/><stop offset="1" stop-color="#f0604d" stop-opacity="0"/></radialGradient>
+   <clipPath id="way"><path d="M304 152h392v338H304z"/></clipPath>
+   <filter id="sh" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dy="5" stdDeviation="5" flood-opacity=".5"/></filter>
+   <g id="leaf"><path d="M0 0h196v338H0z" fill="url(#glass)"/><path d="M28 0h64L10 338H0V116zM112 0h16L46 338H30z" fill="#fff" opacity=".1"/><path d="M0 186h196v12H0zM0 204h196v3H0z" fill="#fff" opacity=".26"/><path d="M3 3h190v332H3z" fill="none" stroke="#b4c3c9" stroke-width="6"/><path d="M0 318h196v20H0z" fill="#9cadb4"/></g>
+  </defs>
+  <!-- 넓은 화면에서 좌우가 비지 않도록 벽과 바닥은 장면보다 넓게 그린다 -->
+  <path d="M-600 0h2200v490H-600z" fill="url(#wall)"/>
+  <path d="M-600 490h2200v150H-600z" fill="url(#floor)"/><path d="M-600 639h2200v900H-600z" fill="#131c22"/><path d="M-600 -900h2200V0H-600z" fill="#18252d"/>
+  <path d="M130 0v490M870 0v490M-600 245H290M710 245h890" stroke="#0e171c" stroke-width="2" opacity=".55"/>
+  <path d="M195 0h40l95 490H100zM780 0h40l95 490H685z" fill="url(#beam)"/>
+  <path d="M-600 525h2200M-600 572h2200M500 490v150M410 490l-90 150M320 490L140 640M230 490L-40 640M590 490l90 150M680 490l180 150M770 490l270 150" stroke="#0d1519" stroke-width="1.5" opacity=".65"/>
+  <path d="M-600 482h2200v8H-600z" fill="#10191e"/>
+  <path class="spill" d="M312 490h376l162 150H150z" fill="url(#warm)"/>
+  <path d="M290 84h420v406H290z" fill="url(#metal)"/><path d="M290 84h420v62H290z" fill="#34454f"/>
+  <text x="314" y="122" fill="#e9f0f2" font-size="20">출입구</text>
+  <rect x="576" y="99" width="112" height="30" rx="4" fill="#111a1f"/><circle class="lamp" cx="614" cy="114" r="4.5"/><text id="sign" x="627" y="119" fill="#e9f0f2" font-size="14">닫힘</text>
+  <g clip-path="url(#way)"><g transform="translate(304 152)">
+   <path d="M0 0h392L262 96H130z" fill="url(#ceil)"/><path d="M0 0l130 96v128L0 338z" fill="url(#wl)"/><path d="M392 0L262 96v128l130 114z" fill="url(#wr)"/><path d="M0 338l130-114h132l130 114z" fill="url(#hall)"/><path d="M130 96h132v128H130z" fill="#fbebcf"/>
+   <path d="M44 32.5v267M84 62v202.5M348 32.5v267M308 62v202.5" stroke="#9a7346" stroke-width="1.5" opacity=".55"/>
+   <path d="M150 14h92l-14 24h-64zM168 52h56l-7 14h-42zM179 76h34l-4 9h-26z" fill="#fff" opacity=".95"/><path d="M152 338l24-114h40l24 114z" fill="#fff" opacity=".3"/>
+   <path d="M142 130h50v94h-50zM200 130h50v94h-50z" fill="#a08157"/><path d="M146 134h20.5v90H146zM204 134h20.5v90H204z" fill="#d5dbdc"/><path d="M167.500 134H188v90h-20.500zM225.500 134H246v90h-20.500z" fill="#c6ced0"/><path d="M158 118h18v7h-18zM216 118h18v7h-18z" fill="#4a3a24"/>
+   <path d="M318 262C300 240 298 214 306 200C314 214 318 232 320 246C320 224 326 200 338 190C342 210 334 232 326 250C336 236 350 228 358 230C354 246 340 258 326 264Z" fill="#4f6b45"/><path d="M306 262h36l-5 38h-26z" fill="#f3eee4"/>
+   <path class="dim" d="M0 0h392v338H0z" fill="#12202a"/>
+   <g class="door dl"><use href="#leaf"/><rect x="172" y="112" width="7" height="130" rx="3.500" fill="#edf2f3"/></g>
+   <g class="door dr"><use href="#leaf" x="196"/><rect x="213" y="112" width="7" height="130" rx="3.500" fill="#edf2f3"/></g>
+  </g></g>
+  <path class="lamp" d="M304 146h392v6H304z"/>
+  <circle class="glow" cx="802" cy="330" r="125"/>
+  <rect x="752" y="260" width="100" height="148" rx="13" fill="url(#term)" stroke="#62757f" stroke-width="1.500"/>
+  <circle cx="802" cy="307" r="29" fill="none" stroke="#2e3f48" stroke-width="4.500"/><circle class="ring" cx="802" cy="307" r="29" fill="none" stroke-width="4.500"/>
+  <path d="M795 302a9 9 0 0 1 0 10M800 298.500a15 15 0 0 1 0 17M805 295a21 21 0 0 1 0 24" fill="none" stroke="#d8e5ea" stroke-width="2.600" stroke-linecap="round"/>
+  <text id="term-text" x="802" y="380" fill="#e9f0f2" font-size="13" text-anchor="middle">카드를 대세요</text>
+  <g class="card" id="card"><g filter="url(#sh)"><rect x="-59" y="-37.500" width="118" height="75" rx="7" fill="url(#plastic)"/></g><path id="band" d="M-59 -17.500v-13a7 7 0 0 1 7-7H52a7 7 0 0 1 7 7v13z" fill="#0a7269"/><text x="-49" y="-23.500" fill="#fff" font-size="10">UBIVELOX</text><rect x="-49" y="2" width="20" height="15" rx="3" fill="#d9b765"/><text id="card-name" x="-20" y="14" fill="#16242d" font-size="12">사원증</text></g>
+ </svg>
+</main>
+
+<aside>
+ <fieldset id="picker"><legend>사용할 카드</legend><div class="cards">
+  <label><input type="radio" name="c" value="0" checked><b>사원증</b><small>사원번호 20261001</small></label>
+  <label><input type="radio" name="c" value="1"><b>방문증</b><small>방문번호 V-0312</small></label>
+  <label><input type="radio" name="c" value="2"><b>미등록 카드</b><small>등록되지 않은 사용자</small></label>
+  <label><input type="radio" name="c" value="3"><b>위·변조 카드</b><small>인증 값을 바꾼 카드</small></label></div></fieldset>
+ <button class="go" id="go" type="button">출입 인증</button>
+ <section><h2>인증 과정</h2><ol class="steps" id="steps">
+  <li><em class="icc">카드</em>카드 선택<output></output></li>
+  <li><em class="sam">보안칩</em>난수 발급<output></output></li>
+  <li><em class="icc">카드</em>카드 암호문 생성<output></output></li>
+  <li><em class="sam">보안칩</em>암호문 검증<output></output></li>
+  <li><em>서버</em>등록 사용자 조회<output></output></li></ol></section>
+ <section class="log"><h2>최근 출입</h2><ul id="log"></ul><p id="none">아직 출입 기록이 없습니다</p></section>
+ <footer><label class="sound"><input type="checkbox" id="sound" checked>알림음</label>
+ <p>가상 카드로 인증 절차를 재현한 시연 화면입니다. 실제 카드와 단말기는 사용하지 않습니다.</p></footer>
+</aside>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const rand = n => crypto.getRandomValues(new Uint8Array(n));
+const join = (...a) => new Uint8Array(a.flatMap(x => [...x]));
+const hex = a => [...a].map(b => b.toString(16).padStart(2, '0')).join('');
+
+/* ---------- 가상 카드와 보안칩 ----------
+   페이지를 열 때마다 새로 만든 임시 키로 실제 암호 연산을 한다.
+   시연 전용 방식이며 제품의 키, 명령, 암호 규격과 다르다. */
+let keys;
+const users = new Map();
+const cards = [
+  { name: '사원증', who: '사원번호 20261001', color: '#0a7269', registered: true },
+  { name: '방문증', who: '방문번호 V-0312', color: '#4650a0', registered: true },
+  { name: '미등록 카드', who: '', color: '#6b7b84' },
+  { name: '사원증', who: '', color: '#0a7269', tamper: true, log: '위·변조 카드' }
+];
+async function setup() {
+  if (!window.crypto || !crypto.subtle) throw new Error('이 브라우저에서는 시연할 수 없습니다. https 주소로 열어 주세요.');
+  keys = {
+    enc: await crypto.subtle.generateKey({ name: 'AES-CBC', length: 128 }, false, ['encrypt', 'decrypt']),
+    mac: await crypto.subtle.generateKey({ name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify'])
+  };
+  for (const c of cards) {
+    c.uid = rand(8);
+    if (c.registered) users.set(hex(c.uid), c);
+  }
+}
+const card = {
+  async respond(c, challenge) {
+    const nonce = rand(16);
+    const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-CBC', iv: nonce }, keys.enc, c.uid));
+    const mac = new Uint8Array(await crypto.subtle.sign('HMAC', keys.mac, join(challenge, nonce, data)));
+    return { nonce, data, mac };
+  }
+};
+const chip = {
+  challenge() { return this.last = rand(16); },
+  /** 위·변조되었으면 null, 정상이면 복호한 사용자 식별값 */
+  async verify(r) {
+    const t = this.last;
+    this.last = null;
+    if (!t || !await crypto.subtle.verify('HMAC', keys.mac, r.mac, join(t, r.nonce, r.data))) return null;
+    return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-CBC', iv: r.nonce }, keys.enc, r.data));
+  }
+};
+async function authenticate(c) {
+  const done = [true];
+  const t = chip.challenge();
+  done.push(true);
+  const r = await card.respond(c, t);
+  done.push(true);
+  if (c.tamper) r.mac[r.mac.length - 1] ^= 1;
+  const uid = await chip.verify(r);
+  done.push(!!uid);
+  if (!uid) return { done, reason: '보안칩이 위·변조된 카드를 찾아냈습니다.' };
+  const user = users.get(hex(uid));
+  done.push(!!user);
+  return user ? { done, user } : { done, reason: '등록되지 않은 카드입니다.' };
+}
+
+/* ---------- 화면 ---------- */
+const scene = $('scene'), HOLD = 5700;
+let busy = false, closeTimer, idleTimer;
+const current = () => cards[+document.querySelector('[name=c]:checked').value];
+
+function say(title, sub, color) {
+  $('big').textContent = title;
+  $('sub').textContent = sub;
+  $('mark').style.background = color;
+}
+function prompt() {
+  if (busy || scene.classList.contains('open')) return;
+  scene.classList.remove('good', 'bad');
+  $('term-text').textContent = '카드를 대세요';
+  say('카드를 대 주세요', '카드를 고르고 출입 인증을 누르세요.', '#6fa9be');
+}
+function showCard() {
+  const c = current();
+  $('card-name').textContent = c.name;
+  $('band').setAttribute('fill', c.color);
+}
+function close() {
+  scene.classList.remove('open');
+  $('sign').textContent = '닫힘';
+  prompt();
+}
+
+let audio;
+function tone(list) {
+  if (!$('sound').checked) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    list.forEach((f, i) => {
+      if (!f) return;
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.14;
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.18, t + 0.012);
+      g.gain.setValueAtTime(0.18, t + 0.11);
+      g.gain.linearRampToValueAtTime(0, t + 0.13);
+      o.connect(g).connect(audio.destination);
+      o.start(t);
+      o.stop(t + 0.14);
+    });
+  } catch (e) { /* 소리를 낼 수 없는 환경에서도 시연은 계속한다 */ }
+}
+
+function addLog(text, ok) {
+  $('none').hidden = true;
+  const li = document.createElement('li');
+  const t = document.createElement('time'), s = document.createElement('span'), b = document.createElement('b');
+  t.textContent = new Date().toTimeString().slice(0, 8);
+  s.textContent = text;
+  b.textContent = ok ? '허용' : '거부';
+  b.className = ok ? 'y' : 'n';
+  li.append(t, s, b);
+  $('log').prepend(li);
+  while ($('log').children.length > 8) $('log').lastChild.remove();
+}
+
+async function run() {
+  if (busy || !keys) return;
+  busy = true;
+  $('go').disabled = $('picker').disabled = true;
+  clearTimeout(idleTimer);
+  const c = current(), rows = [...$('steps').children];
+  rows.forEach(r => { r.className = ''; r.querySelector('output').textContent = ''; });
+  scene.classList.remove('good', 'bad');
+  scene.classList.add('busy');
+  $('term-text').textContent = '인증 중';
+  say('인증하고 있습니다', '카드와 보안칩이 암호문을 확인합니다.', '#f2b84b');
+  let r, error;
+  try { [r] = await Promise.all([authenticate(c), wait(560)]); }
+  catch (e) { error = e; }
+  if (r) for (let i = 0; i < r.done.length; i++) {
+    rows[i].className = r.done[i] ? 'ok' : 'ng';
+    rows[i].querySelector('output').textContent = r.done[i] ? '완료' : '실패';
+    await wait(150);
+  }
+  scene.classList.remove('busy');
+  if (error) say('인증을 시작하지 못했습니다', error.message, '#f0604d');
+  else if (r.user) {
+    scene.classList.add('good', 'open');
+    $('sign').textContent = '열림';
+    $('term-text').textContent = '인증 완료';
+    say('출입이 허용되었습니다', r.user.name + ' · ' + r.user.who, '#3ccb86');
+    tone([880, 1318.5]);
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(close, HOLD);
+  } else {
+    scene.classList.add('bad');
+    $('term-text').textContent = '출입 거부';
+    say('출입이 거부되었습니다', r.reason, '#f0604d');
+    tone([220, 0, 220]);
+  }
+  if (r) addLog(c.log || c.name, !!r.user);
+  await wait(650);
+  busy = false;
+  $('go').disabled = $('picker').disabled = false;
+  if (!r || !r.user) idleTimer = setTimeout(prompt, 3200);
+  else if (!scene.classList.contains('open')) prompt();
+}
+
+$('go').addEventListener('click', run);
+$('card').addEventListener('click', run);
+$('picker').addEventListener('change', showCard);
+document.addEventListener('keydown', e => {
+  if (e.code !== 'Space' || e.repeat || e.target.closest('button,input:not([type=radio])')) return;
+  e.preventDefault();
+  run();
+});
+if (document.fullscreenEnabled) {
+  $('full').hidden = false;
+  $('full').addEventListener('click', () => $('app').requestFullscreen());
+}
+// 장면 영역이 좁으면 문과 단말기가 잘리지 않도록 가운데를 확대해 보여준다
+function fit() {
+  const b = scene.getBoundingClientRect();
+  scene.setAttribute('viewBox', b.width < b.height * 1.45 ? '270 66 640 540' : '0 0 1000 640');
+}
+addEventListener('resize', fit);
+fit();
+showCard();
+setup().catch(e => { $('go').disabled = true; say('시연을 시작할 수 없습니다', e.message, '#f0604d'); });
+</script>
+</body>
+</html>
