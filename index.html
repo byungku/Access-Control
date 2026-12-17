@@ -18,7 +18,9 @@ h1,h2,p{margin:0}
 header{grid-area:head;background:var(--night);color:#fff;display:flex;align-items:center;gap:12px;padding:0 20px 0 24px;height:62px}
 header b{font-size:19px}
 header span{color:#a3b3bb}
-header button{margin-left:auto;height:36px;padding:0 14px;border:1px solid #3d525e;border-radius:6px;background:none;color:#e6edf0;cursor:pointer}
+header a{margin-left:auto;color:#e6edf0;text-decoration:none;padding:7px 12px;border-radius:6px}
+header a:hover{background:#24363f}
+header button{height:36px;padding:0 14px;border:1px solid #3d525e;border-radius:6px;background:none;color:#e6edf0;cursor:pointer}
 header button:hover{background:#24363f}
 .stage{grid-area:stage;display:flex;flex-direction:column;min-width:0;min-height:0}
 .status{background:#101a20;color:#fff;padding:16px 28px 17px;display:flex;gap:18px}
@@ -30,6 +32,21 @@ aside{grid-area:side;background:#fff;padding:22px 26px;overflow:auto;display:fle
 h2{font-size:16px}
 fieldset{border:0;margin:0;padding:0;min-width:0}
 legend{font-weight:700;font-size:16px;padding:0;margin-bottom:10px}
+.mode{display:grid;grid-template-columns:1fr 1fr;background:#e6ebed;border-radius:9px;padding:3px}
+.mode label{position:relative;text-align:center;padding:7px 0;border-radius:7px;color:var(--sub);font-weight:600;cursor:pointer}
+.mode label:has(:checked){background:#fff;color:var(--ink);box-shadow:0 1px 3px #0003}
+.mode label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.mode input{position:absolute;opacity:0}
+.link{display:flex;gap:9px;align-items:baseline;font-weight:700}
+.link::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:#a9b7bd}
+.link.on::before{background:var(--good)}
+.help{color:var(--sub);margin:4px 0 0 19px;font-size:14px}
+.reader{display:block;margin-top:12px;font-size:13px;font-weight:700}
+.reader select{display:block;width:100%;height:38px;margin-top:4px;padding:0 10px;border:1px solid #b9c5ca;border-radius:6px;background:#fff;color:var(--ink);font:inherit;font-weight:400;font-size:14px;text-overflow:ellipsis}
+.reader select:disabled{opacity:.55}
+.alt{width:100%;height:40px;margin-top:10px;border:1px solid #b9c5ca;border-radius:8px;background:#fff;cursor:pointer}
+.alt:hover{background:#f2f5f6}.alt:disabled{opacity:.45;cursor:default}
+[hidden]{display:none!important}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cards label{position:relative;display:block;border:1px solid #c3cdd2;border-radius:8px;padding:9px 12px;cursor:pointer}
 .cards label:hover{border-color:#7f9098}
@@ -49,17 +66,18 @@ ol,ul{list-style:none;margin:10px 0 0;padding:0}
 .steps li.ok::before{background:var(--good);border-color:var(--good)}
 .steps li.ng::before{background:var(--bad);border-color:var(--bad)}
 .steps em{font-style:normal;font-weight:700;font-size:13px;color:var(--sub)}
-.steps .icc{color:var(--icc)}.steps .sam{color:var(--sam)}
+.steps .icc,.reader.icc{color:var(--icc)}.steps .sam,.reader.sam{color:var(--sam)}
 .steps output{font-size:13px;font-weight:600;color:var(--sub)}
 .steps .ng output{color:var(--bad)}
+footer .row{display:flex;justify-content:space-between}
 .log{flex:1 0 auto;border-top:1px solid var(--line);padding-top:18px;min-height:130px}
 .log li{display:grid;grid-template-columns:74px 1fr auto;height:30px;align-items:center}
 .log time{color:var(--sub);font-variant-numeric:tabular-nums}
 .log .y{color:var(--good)}.log .n{color:var(--bad)}
 .log p{color:var(--sub);margin-top:8px}
 footer{font-size:13px;color:var(--sub);display:grid;gap:10px}
-.sound{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--ink);width:max-content}
-.sound input{width:17px;height:17px;accent-color:var(--accent)}
+.sound,.auto{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--ink);width:max-content}
+.sound input,.auto input{width:17px;height:17px;accent-color:var(--accent)}
 
 /* 장면 */
 svg text{font-weight:700}
@@ -101,7 +119,7 @@ svg text{font-weight:700}
 </head>
 <body>
 <div class="app" id="app">
-<header><b>UBIVELOX</b><span>출입통제 시연</span><button id="full" type="button" hidden>전체 화면</button></header>
+<header><b>UBIVELOX</b><span>출입통제 시연</span><a href="issue.html">카드 발급</a><button id="full" type="button" hidden>전체 화면</button></header>
 
 <main class="stage">
  <div class="status" role="status"><i id="mark"></i><div><h1 id="big">카드를 대 주세요</h1><p id="sub">카드를 고르고 출입 인증을 누르세요.</p></div></div>
@@ -157,12 +175,16 @@ svg text{font-weight:700}
 </main>
 
 <aside>
+ <div class="mode" id="mode" role="radiogroup" aria-label="시연 방법"><label><input type="radio" name="m" value="virtual" checked>가상 카드</label><label><input type="radio" name="m" value="real">실제 카드</label></div>
+ <section id="real" hidden><p class="link" id="link">연결 프로그램을 찾는 중</p><p class="help" id="help"></p>
+  <label class="reader icc">출입카드 리더<select id="icc" disabled></select></label>
+  <label class="reader sam">보안칩(PSAM) 리더<select id="psam" disabled></select></label></section>
  <fieldset id="picker"><legend>사용할 카드</legend><div class="cards">
   <label><input type="radio" name="c" value="0" checked><b>사원증</b><small>사원번호 20261001</small></label>
   <label><input type="radio" name="c" value="1"><b>방문증</b><small>방문번호 V-0312</small></label>
   <label><input type="radio" name="c" value="2"><b>미등록 카드</b><small>등록되지 않은 사용자</small></label>
   <label><input type="radio" name="c" value="3"><b>위·변조 카드</b><small>인증 값을 바꾼 카드</small></label></div></fieldset>
- <button class="go" id="go" type="button">출입 인증</button>
+ <div><button class="go" id="go" type="button">출입 인증</button><button class="alt" id="tamper" type="button" hidden>위·변조 카드 시도</button></div>
  <section><h2>인증 과정</h2><ol class="steps" id="steps">
   <li><em class="icc">카드</em>카드 선택<output></output></li>
   <li><em class="sam">보안칩</em>난수 발급<output></output></li>
@@ -170,8 +192,8 @@ svg text{font-weight:700}
   <li><em class="sam">보안칩</em>암호문 검증<output></output></li>
   <li><em>서버</em>등록 사용자 조회<output></output></li></ol></section>
  <section class="log"><h2>최근 출입</h2><ul id="log"></ul><p id="none">아직 출입 기록이 없습니다</p></section>
- <footer><label class="sound"><input type="checkbox" id="sound" checked>알림음</label>
- <p>가상 카드로 인증 절차를 재현한 시연 화면입니다. 실제 카드와 단말기는 사용하지 않습니다.</p></footer>
+ <footer><div class="row"><label class="sound"><input type="checkbox" id="sound" checked>알림음</label><label class="auto" id="auto-box" hidden><input type="checkbox" id="auto" checked>카드 자동 인식</label></div>
+ <p id="note">가상 카드로 인증 절차를 재현한 시연 화면입니다. 실제 카드와 단말기는 사용하지 않습니다.</p></footer>
 </aside>
 </div>
 
@@ -248,14 +270,25 @@ function say(title, sub, color) {
   $('sub').textContent = sub;
   $('mark').style.background = color;
 }
+function refresh() {
+  const on = !busy && (real ? ready() : !!keys);
+  $('go').disabled = $('tamper').disabled = !on;
+  $('picker').disabled = busy;
+  document.querySelectorAll('[name=m]').forEach(x => x.disabled = busy);
+  $('icc').disabled = $('psam').disabled = busy || !link.on;
+}
 function prompt() {
+  refresh();
   if (busy || scene.classList.contains('open')) return;
   scene.classList.remove('good', 'bad');
   $('term-text').textContent = '카드를 대세요';
-  say('카드를 대 주세요', '카드를 고르고 출입 인증을 누르세요.', '#6fa9be');
+  if (!real) say('카드를 대 주세요', '카드를 고르고 출입 인증을 누르세요.', '#6fa9be');
+  else if (!link.on) say('카드 리더를 연결해 주세요', '이 PC에서 연결 프로그램을 실행하면 자동으로 연결됩니다.', '#6fa9be');
+  else if (!ready()) say('리더를 선택해 주세요', '출입카드 리더와 보안칩 리더를 각각 고르세요.', '#6fa9be');
+  else say('카드를 대 주세요', autoOn() ? '리더에 카드를 올리면 자동으로 인증합니다.' : '리더에 카드를 올리고 출입 인증을 누르세요.', '#6fa9be');
 }
 function showCard() {
-  const c = current();
+  const c = real ? { name: '출입카드', color: '#0a7269' } : current();
   $('card-name').textContent = c.name;
   $('band').setAttribute('fill', c.color);
 }
@@ -299,26 +332,32 @@ function addLog(text, ok) {
   while ($('log').children.length > 8) $('log').lastChild.remove();
 }
 
-async function run() {
-  if (busy || !keys) return;
+async function run(tamper) {
+  tamper = tamper === true;
+  if (busy || (real ? !ready() : !keys)) return;
   busy = true;
-  $('go').disabled = $('picker').disabled = true;
+  refresh();
   clearTimeout(idleTimer);
-  const c = current(), rows = [...$('steps').children];
+  // 열린 문을 닫고 시작해야 거부된 카드로 문이 열린 것처럼 보이지 않는다
+  clearTimeout(closeTimer);
+  scene.classList.remove('open');
+  $('sign').textContent = '닫힘';
+  const c = real ? { name: tamper ? '위·변조 카드' : '출입카드' } : current(), rows = [...$('steps').children];
   rows.forEach(r => { r.className = ''; r.querySelector('output').textContent = ''; });
   scene.classList.remove('good', 'bad');
   scene.classList.add('busy');
   $('term-text').textContent = '인증 중';
   say('인증하고 있습니다', '카드와 보안칩이 암호문을 확인합니다.', '#f2b84b');
   let r, error;
-  try { [r] = await Promise.all([authenticate(c), wait(560)]); }
+  try { [r] = await Promise.all([real ? authenticateReal(tamper) : authenticate(c), wait(560)]); }
   catch (e) { error = e; }
   if (r) for (let i = 0; i < r.done.length; i++) {
     rows[i].className = r.done[i] ? 'ok' : 'ng';
-    rows[i].querySelector('output').textContent = r.done[i] ? '완료' : '실패';
+    rows[i].querySelector('output').textContent = !r.done[i] ? '실패' : r.ms ? r.ms[i].toFixed(1) + ' ms' : '완료';
     await wait(150);
   }
   scene.classList.remove('busy');
+  if (error) $('term-text').textContent = '다시 시도하세요';
   if (error) say('인증을 시작하지 못했습니다', error.message, '#f0604d');
   else if (r.user) {
     scene.classList.add('good', 'open');
@@ -326,7 +365,6 @@ async function run() {
     $('term-text').textContent = '인증 완료';
     say('출입이 허용되었습니다', r.user.name + ' · ' + r.user.who, '#3ccb86');
     tone([880, 1318.5]);
-    clearTimeout(closeTimer);
     closeTimer = setTimeout(close, HOLD);
   } else {
     scene.classList.add('bad');
@@ -334,19 +372,119 @@ async function run() {
     say('출입이 거부되었습니다', r.reason, '#f0604d');
     tone([220, 0, 220]);
   }
-  if (r) addLog(c.log || c.name, !!r.user);
+  if (r) addLog(c.log || (real && r.user ? r.user.who + ' · ' + r.user.name : c.name), !!r.user);
   await wait(650);
   busy = false;
-  $('go').disabled = $('picker').disabled = false;
-  if (!r || !r.user) idleTimer = setTimeout(prompt, 3200);
+  refresh();
+  if (!r || !r.user) idleTimer = setTimeout(prompt, error ? 6000 : 3200);
   else if (!scene.classList.contains('open')) prompt();
 }
 
+/* ---------- 실제 카드 ----------
+   이 PC에서 실행한 연결 프로그램에 인증을 요청하고 결과만 받는다. 카드 명령은 연결 프로그램 안에만 있다. */
+const BRIDGE = 8766;
+let real = false;
+const link = { on: false, ws: null, id: 0, wait: new Map() };
+const isSim = name => name.startsWith('[SIM]');
+const ready = () => link.on && !!$('icc').value && !!$('psam').value;
+const autoOn = () => $('auto').checked && !isSim($('icc').value);
+const store = {
+  get(k) { try { return localStorage.getItem('ac.' + k) || ''; } catch (e) { return ''; } },
+  set(k, v) { try { localStorage.setItem('ac.' + k, v); } catch (e) { /* 저장할 수 없으면 이번에만 사용 */ } }
+};
+function call(cmd, args) {
+  return new Promise((ok, no) => {
+    if (!link.ws || link.ws.readyState !== 1) return no(new Error('연결 프로그램과 연결이 끊겼습니다.'));
+    const id = ++link.id;
+    const timer = setTimeout(() => { link.wait.delete(id); no(new Error('카드 리더가 응답하지 않습니다.')); }, 20000);
+    link.wait.set(id, m => { clearTimeout(timer); m && m.ok ? ok(m) : no(new Error(m ? m.error : '연결 프로그램과 연결이 끊겼습니다.')); });
+    link.ws.send(JSON.stringify({ id, cmd, ...args }));
+  });
+}
+function showLink() {
+  $('link').classList.toggle('on', link.on);
+  $('link').textContent = link.on ? '카드 리더와 연결됨' : '연결 프로그램이 실행되지 않음';
+  $('help').hidden = link.on;
+  $('help').textContent = location.protocol === 'file:' ? '파일로 연 페이지에서는 연결할 수 없습니다. 연결 프로그램 창의 "시연 페이지 열기"를 누르세요.'
+    : '이 PC에서 UBV_AC_WebBridge.exe를 실행하세요. 브라우저가 로컬 네트워크 접근을 물으면 허용을 누르세요.';
+  prompt();
+}
+function connect() {
+  if (!real || link.ws) return;
+  const ws = link.ws = new WebSocket('ws://localhost:' + BRIDGE + '/ac');
+  ws.onmessage = e => { const m = JSON.parse(e.data), f = link.wait.get(m.id); link.wait.delete(m.id); if (f) f(m); };
+  ws.onopen = async () => {
+    try {
+      link.last = await call('hello');
+      await loadReaders();
+      link.on = true;
+      showLink();
+    } catch (e) { ws.close(); }
+  };
+  ws.onclose = () => {
+    link.ws = null;
+    link.on = false;
+    const all = [...link.wait.values()];
+    link.wait.clear();
+    all.forEach(f => f(null));
+    if (real) { showLink(); setTimeout(connect, 2500); }
+  };
+}
+async function loadReaders() {
+  const names = (await call('readers')).readers, key = names.join('\n');
+  if (key === link.names) return;
+  link.names = key;
+  for (const k of ['icc', 'psam']) {
+    const box = $(k), want = box.value || store.get(k) || link.last[k];
+    box.replaceChildren(new Option('리더를 선택하세요', ''), ...names.map(n => new Option(n, n)));
+    box.value = names.includes(want) ? want : '';
+  }
+  prompt();
+}
+async function authenticateReal(tamper) {
+  const r = await call('run', { icc: $('icc').value, psam: $('psam').value, tamper });
+  return { done: r.steps.map(s => s.ok), ms: r.steps.map(s => s.ms), reason: r.reason, user: r.open ? { name: r.name || '출입카드', who: '사원번호 ' + r.who } : null };
+}
+/** 카드가 없다가 올라온 순간에만 인증한다 (올려 둔 카드로 반복 인증하지 않음) */
+async function watch() {
+  let absent = 0, reader = '', n = 0;
+  for (;;) {
+    await wait(300);
+    if (!real || !link.on || busy) continue;
+    try {
+      if (++n % 8 === 0) await loadReaders();
+      if (!ready() || !autoOn()) { absent = 0; continue; }
+      if (reader !== $('icc').value) { reader = $('icc').value; absent = 0; }
+      if (!(await call('card', { reader })).present) { absent++; continue; }
+      const arrived = absent >= 2;
+      absent = 0;
+      if (arrived && real && !busy) await run();
+    } catch (e) { absent = 0; }
+  }
+}
+function setMode(m) {
+  real = m === 'real';
+  $('picker').hidden = real;
+  $('real').hidden = $('tamper').hidden = $('auto-box').hidden = !real;
+  $('note').textContent = real ? '이 PC의 카드 리더로 실제 카드와 보안칩이 인증합니다. 문 화면은 시연용입니다.'
+    : '가상 카드로 인증 절차를 재현한 시연 화면입니다. 실제 카드와 단말기는 사용하지 않습니다.';
+  clearTimeout(closeTimer);
+  clearTimeout(idleTimer);
+  scene.classList.remove('open');
+  $('sign').textContent = '닫힘';
+  for (const r of $('steps').children) { r.className = ''; r.querySelector('output').textContent = ''; }
+  showCard();
+  if (real) { showLink(); connect(); } else { if (link.ws) link.ws.close(); prompt(); }
+}
+$('mode').addEventListener('change', e => setMode(e.target.value));
+for (const k of ['icc', 'psam']) $(k).addEventListener('change', () => { store.set(k, $(k).value); prompt(); });
+$('auto').addEventListener('change', prompt);
+$('tamper').addEventListener('click', () => run(true));
 $('go').addEventListener('click', run);
 $('card').addEventListener('click', run);
 $('picker').addEventListener('change', showCard);
 document.addEventListener('keydown', e => {
-  if (e.code !== 'Space' || e.repeat || e.target.closest('button,input:not([type=radio])')) return;
+  if (e.code !== 'Space' || e.repeat || e.target.closest('button,select,input:not([type=radio])')) return;
   e.preventDefault();
   run();
 });
@@ -361,8 +499,12 @@ function fit() {
 }
 addEventListener('resize', fit);
 fit();
-showCard();
-setup().catch(e => { $('go').disabled = true; say('시연을 시작할 수 없습니다', e.message, '#f0604d'); });
+refresh();
+setup().then(refresh, e => { if (!real) say('시연을 시작할 수 없습니다', e.message, '#f0604d'); });
+// 연결 프로그램이 연 페이지는 바로 실제 카드로 시작한다
+if (location.port === String(BRIDGE)) document.querySelector('[name=m][value=real]').checked = true;
+setMode(document.querySelector('[name=m]:checked').value);
+watch();
 </script>
 </body>
 </html>

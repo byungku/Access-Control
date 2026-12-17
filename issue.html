@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="UBIVELOX 출입통제 카드 발급">
+<title>UBIVELOX 출입통제 카드 발급</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A7269'/%3E%3Cpath fill='%23FFD9A0' d='M20 13h24v38H20z'/%3E%3Cpath fill='%23fff' d='M13 13l13 6v38l-13-6zM51 13l-13 6v38l13-6z'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#16242d;--sub:#56666f;--line:#d7dee1;--paper:#f2f5f6;--night:#14222b;--accent:#0a7269;--good:#1b7f45;--bad:#bf3626;--icc:#a9551b;--sam:#4650a0}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{font:15px/1.5 "Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:var(--paper);word-break:keep-all}
+button,input,select{font:inherit;color:inherit}
+h1,h2,p{margin:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{height:100%;display:grid;grid-template:62px minmax(0,1fr)/236px minmax(0,1fr)}
+header{grid-column:1/-1;background:var(--night);color:#fff;display:flex;align-items:center;gap:12px;padding:0 20px 0 24px}
+header b{font-size:19px}
+header span{color:#a3b3bb}
+header a{margin-left:auto;color:#e6edf0;text-decoration:none;padding:7px 12px;border-radius:6px}
+header a:hover{background:#24363f}
+header :focus-visible,nav :focus-visible{outline-color:#8fd5cd}
+nav{background:#1a2a34;color:#d5dfe4;padding:16px 12px;overflow:auto;display:flex;flex-direction:column;gap:4px}
+nav button{display:flex;align-items:center;gap:12px;border:0;background:none;text-align:left;padding:10px 12px;border-radius:8px;cursor:pointer;flex:none}
+nav button:hover{background:#22343f}
+nav button i{flex:none;width:25px;height:25px;border:1.5px solid #657a85;border-radius:50%;font:700 12px/22px "Segoe UI",sans-serif;text-align:center}
+nav button[aria-current]{background:#293c47;color:#fff}
+nav button[aria-current] i{background:#0c887d;border-color:#0c887d}
+nav button.done:not([aria-current]) i{background:#2c6b50;border-color:#2c6b50;color:#fff}
+nav hr{width:calc(100% - 24px);border:0;border-top:1px solid #2f434e;margin:10px 12px}
+nav button:disabled{opacity:.55;cursor:default}
+main{min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(170px,1fr)}
+.page{padding:22px 28px;min-width:0}
+.top{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:24px;line-height:1.3}
+.top p{color:var(--sub)}
+.mode{display:grid;grid-template-columns:104px 104px;background:#dfe6e9;border-radius:9px;padding:3px;flex:none}
+.mode label{position:relative;text-align:center;padding:6px 0;border-radius:7px;color:var(--sub);font-weight:600;cursor:pointer}
+.mode label:has(:checked){background:#fff;color:var(--ink);box-shadow:0 1px 3px #0003}
+.mode label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.mode input{position:absolute;opacity:0}
+.link{display:flex;gap:9px;align-items:baseline;margin-top:12px}
+.link::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:#a9b7bd}
+.link.on::before{background:var(--good)}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;margin-top:16px}
+.work{display:flex;gap:24px 36px;padding:22px 24px;flex-wrap:wrap}
+.cards{display:flex;align-items:flex-start}
+.slot{width:176px}
+.card{height:118px;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;border:1.5px dashed var(--c);color:var(--c);background:#fafbfc}
+.card::before{content:"";width:32px;height:24px;border-radius:5px;background:linear-gradient(90deg,#0000 33%,#a4b1b7 33% 36%,#0000 36% 64%,#a4b1b7 64% 67%,#0000 67%),linear-gradient(#0000 31%,#a4b1b7 31% 35%,#0000 35% 64%,#a4b1b7 64% 68%,#0000 68%),#d3dbdf}
+.card.full{background:var(--c);border-style:solid;color:#fff}
+.card.full::before{background:linear-gradient(90deg,#0000 33%,#a88a45 33% 36%,#0000 36% 64%,#a88a45 64% 67%,#0000 67%),linear-gradient(#0000 31%,#a88a45 31% 35%,#0000 35% 64%,#a88a45 64% 68%,#0000 68%),#e3c783}
+.card small{display:block;font-size:13px;color:var(--sub)}
+.card.full small{color:#fff}
+.card b{font-size:17px}
+.flow{position:relative;width:60px;height:118px;flex:none}
+.flow::before{content:"";position:absolute;left:10px;right:12px;top:58px;border-top:2px dashed #a9b7bd}
+.flow::after{content:"";position:absolute;right:11px;top:54px;width:8px;height:8px;border:solid #a9b7bd;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.flow i{position:absolute;z-index:1;left:2px;top:47px;width:24px;height:24px;border-radius:50%;background:var(--accent);opacity:0}
+.flow i::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff}
+.busy .flow i{opacity:1;animation:go .75s ease-in-out infinite}
+@keyframes go{to{transform:translateX(32px)}}
+.field{display:block;font-size:13px;color:var(--sub)}
+.field>input,.field>select{display:block;width:100%;height:38px;margin-top:4px;padding:0 11px;border:1px solid #b9c5ca;border-radius:6px;background:#fff;color:var(--ink);font-size:15px;text-overflow:ellipsis}
+.field>input::placeholder{color:#7d8c94}
+.field>:disabled{background:#f5f7f8;color:#7d8c94}
+.slot .field{margin-top:10px}
+.slot .field>select{font-size:14px}
+.pin{-webkit-text-security:disc}
+.mono{font-family:Consolas,monospace!important}
+.form{flex:1 1 330px;max-width:540px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:12px}
+.check{display:flex;gap:8px;align-items:center;width:max-content;max-width:100%;margin:14px 0 8px;cursor:pointer}
+.check input{width:17px;height:17px;accent-color:var(--accent);flex:none;margin:0}
+.check:has(:disabled){color:#7d8c94;cursor:default}
+.run{display:flex;gap:12px 18px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);background:#f9fbfb;border-radius:0 0 12px 12px;padding:13px 24px}
+.go{height:44px;min-width:180px;padding:0 18px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+.go:hover{background:#0c887d}
+.btn{height:36px;padding:0 14px;border:1px solid #b9c5ca;border-radius:7px;background:#fff;cursor:pointer}
+.btn:hover{background:#eef2f3}
+button:disabled{opacity:.45;cursor:default}
+#status{flex:1 1 260px;color:var(--sub);white-space:pre-line;overflow-wrap:anywhere}
+#status.good{color:var(--good);font-weight:600}
+#status.bad{color:var(--bad);font-weight:600}
+.logs{background:#fbfcfc;border-top:1px solid var(--line);display:flex;flex-direction:column;min-height:0;min-width:0}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 16px 8px 28px;border-bottom:1px solid var(--line);background:#fff;flex-wrap:wrap}
+.bar h2{font-size:15px;margin-right:auto}
+.bar .check{margin:0 8px 0 0;font-size:14px}
+#log{flex:1;overflow:auto;margin:0;padding:8px 16px 8px 28px;font:13px/1.55 Consolas,"Malgun Gothic",monospace;white-space:pre;list-style:none}
+#log time{color:#64747d;margin-right:14px}
+#log .Step{font-weight:700}#log .Info{color:var(--sub)}#log .Command{color:#34454f}#log .Response{color:#0b5c8c}
+#log .Ok{color:var(--good);font-weight:700}#log .Error{color:var(--bad);font-weight:700}
+#log.brief :is(.Info,.Command,.Response){display:none}
+.none{color:var(--sub);padding:18px 28px}
+.history{overflow:auto;grid-row:1/-1}
+.table{overflow:auto;max-height:340px}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+th{position:sticky;top:0;background:#fff;text-align:left;color:var(--sub);font-weight:600;font-size:13px;box-shadow:inset 0 -1px var(--line)}
+th,td{padding:8px 12px}
+td{border-bottom:1px solid #e8edef;font-variant-numeric:tabular-nums}
+.history h2{font-size:16px;padding:14px 12px 4px}
+.history .box{padding:0 8px 8px}
+#search{height:38px;width:240px;max-width:100%;padding:0 11px;border:1px solid #b9c5ca;border-radius:6px;background:#fff}
+.ok{color:var(--good);font-weight:600}.ng{color:var(--bad);font-weight:600}
+@media (max-width:860px){
+ html,body{height:auto}
+ .app{display:block}
+ header{height:54px;padding:0 8px 0 16px}
+ nav{flex-direction:row;padding:8px 10px;position:sticky;top:0;z-index:2}
+ nav button{padding:7px 10px;gap:8px;white-space:nowrap}
+ nav hr{display:none}
+ main{display:block}
+ .page{padding:18px 16px}
+ .work{padding:18px 16px}
+ .cards{width:100%}
+ .slot{flex:1;min-width:0;width:auto}
+ .card{padding:12px}.card b{font-size:15px}
+ .flow{width:40px}.busy .flow i{animation-name:go2}
+ .run{padding:13px 16px}.go{width:100%}
+ #log{max-height:340px}
+ .bar,#log,.none{padding-left:16px}
+}
+@keyframes go2{to{transform:translateX(12px)}}
+@media (prefers-reduced-motion:reduce){.busy .flow i{animation:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header><b>UBIVELOX</b><span>출입통제 카드 발급</span><a href="index.html">출입 시연</a></header>
+<nav id="nav" aria-label="발급 단계"></nav>
+<main>
+ <section class="page" id="issue">
+  <div class="top"><div><h1 id="title"></h1><p id="desc"></p></div>
+   <div class="mode" id="mode" role="radiogroup" aria-label="카드 종류"><label><input type="radio" name="m" value="virtual" checked>가상 카드</label><label><input type="radio" name="m" value="real">실제 카드</label></div></div>
+  <p class="link" id="link" hidden></p>
+  <div class="box" id="box">
+   <div class="work">
+    <div class="cards">
+     <div class="slot" id="src-slot"><div class="card full" id="src"></div><label class="field real"><span id="src-label"></span><select id="src-reader"></select></label></div>
+     <div class="flow" id="flow"><i></i></div>
+     <div class="slot"><div class="card" id="dst"></div><label class="field real"><span id="dst-label"></span><select id="dst-reader"></select></label></div>
+    </div>
+    <div class="form" id="form">
+     <div data-step="1">
+      <div class="grid"><label class="field">KVN (Hex, 최대 4개)<input id="m-kvn" value="01" autocomplete="off"></label><label class="field">PIN (4~8자리)<input class="pin" id="m-pin" maxlength="8" autocomplete="off"></label><label class="field">PIN 확인<input class="pin" id="m-pin2" maxlength="8" autocomplete="off"></label></div>
+      <label class="check"><input type="checkbox" id="m-test">테스트 키 지정 (카드 난수로 생성하지 않음)</label>
+      <label class="field">테스트 키 (Hex 32자리)<input class="mono" id="m-key" maxlength="32" autocomplete="off" disabled></label>
+     </div>
+     <div data-step="2 3">
+      <div class="grid"><label class="field">MASTERSAM PIN<input class="pin" id="p-master" maxlength="8" autocomplete="off"></label><label class="field">새 PIN (4~8자리)<input class="pin" id="p-pin" maxlength="8" autocomplete="off"></label><label class="field">새 PIN 확인<input class="pin" id="p-pin2" maxlength="8" autocomplete="off"></label><label class="field">최대 발급 횟수 (0은 무제한)<input id="p-limit" value="0" maxlength="10" inputmode="numeric" autocomplete="off"></label></div>
+     </div>
+     <div data-step="4">
+      <div class="grid"><label class="field">PERSAM_ICC PIN<input class="pin" id="i-pin" maxlength="8" autocomplete="off"></label><label class="field">KVN<input id="i-kvn" value="01" maxlength="2" autocomplete="off"></label><label class="field">사원번호<input id="i-emp" value="20261001" maxlength="20" autocomplete="off"></label><label class="field">카드 유형<select id="i-type"><option>사원증</option><option>방문증</option><option>협력사</option></select></label></div>
+      <label class="check"><input type="checkbox" id="i-auto" checked>UID 자동 할당</label>
+      <div id="uid-box" hidden><label class="field">UID (Hex 16자리)<input class="mono" id="i-uid" maxlength="16" autocomplete="off"></label><label class="check"><input type="checkbox" id="i-re">같은 UID 재발급 허용</label></div>
+     </div>
+     <div data-step="5"><div class="grid"><label class="field">PERSAM_PSAM PIN<input class="pin" id="s-pin" maxlength="8" autocomplete="off"></label></div><p style="color:var(--sub);margin-top:12px">PERSAM_PSAM에 있는 모든 KVN의 키를 PSAM에 발급합니다.</p></div>
+    </div>
+   </div>
+   <div class="run"><button class="go" id="go" type="button"></button><p id="status" role="status"></p><button class="btn" id="next" type="button" hidden>다음 단계</button><button class="btn" id="renew" type="button">새 가상 카드로 교체</button><button class="btn" id="query" type="button">카드 정보 조회</button></div>
+  </div>
+ </section>
+ <section class="logs" id="logs"><div class="bar"><h2 id="log-title"></h2><label class="check"><input type="checkbox" id="brief">요약만 보기</label><button class="btn" id="copy" type="button">복사</button><button class="btn" id="clear" type="button">지우기</button></div><p class="none" id="log-none">발급을 실행하면 진행 내용이 여기에 표시됩니다.</p><ol id="log" tabindex="0" aria-label="발급 로그" hidden></ol></section>
+ <section class="page history" id="history" hidden>
+  <div class="top"><div><h1>발급 이력</h1><p id="sum"></p></div><input id="search" type="search" placeholder="UID, 사원번호, 카드 유형 검색" aria-label="이력 검색"></div>
+  <div class="box"><h2>ICC 카드</h2><div class="table"><table><thead><tr><th>발급 일시<th>사원번호<th>카드 유형<th>UID<th>CSN<th>KVN<th>상태</tr></thead><tbody id="icc-rows"></tbody></table></div></div>
+  <div class="box"><h2>SAM 키</h2><div class="table"><table><thead><tr><th>일시<th>작업<th>대상<th>대상 SN<th>발급 SAM SN<th>KVN<th>KCV</tr></thead><tbody id="sam-rows"></tbody></table></div></div>
+ </section>
+</main>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const hex = a => [...a].map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+const rand = n => crypto.getRandomValues(new Uint8Array(n));
+const two = n => String(n).padStart(2, '0');
+const stamp = () => { const d = new Date(); return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()) + ' ' + d.toTimeString().slice(0, 8); };
+
+const STEPS = [
+  { title: 'MASTERSAM 키 생성', desc: '카드 안에서 마스터키를 만듭니다. 키 원본은 카드 밖으로 나오지 않습니다.', dst: 'MASTERSAM', action: '키 생성', done: '마스터키를 생성했습니다.' },
+  { title: 'PERSAM_ICC 발급', desc: 'MASTERSAM의 키를 ICC 발급용 SAM에 암호화하여 전달합니다.', src: 'MASTERSAM', dst: 'PERSAM_ICC', action: 'PERSAM_ICC 발급' },
+  { title: 'PERSAM_PSAM 발급', desc: 'MASTERSAM의 키를 PSAM 발급용 SAM에 암호화하여 전달합니다.', src: 'MASTERSAM', dst: 'PERSAM_PSAM', action: 'PERSAM_PSAM 발급' },
+  { title: 'ICC 카드 발급', desc: 'PERSAM_ICC로 사용자 카드에 키와 UID를 발급하고 검증합니다.', src: 'PERSAM_ICC', dst: 'ICC', action: 'ICC 카드 발급' },
+  { title: 'PSAM 카드 발급', desc: 'PERSAM_PSAM으로 출입 단말기에 넣을 PSAM을 발급합니다.', src: 'PERSAM_PSAM', dst: 'PSAM', action: 'PSAM 발급' }
+];
+
+/* ---------- 가상 카드 ----------
+   발급 순서, 카드 상태, PIN 확인, 발급 횟수를 페이지 안에서 재현한다. 제품의 명령과 암호 규격은 쓰지 않는다.
+   키는 페이지를 열어 둔 동안에만 있고 화면에는 확인값(KCV)만 나온다. */
+const virtual = (() => {
+  const blank = () => ({ sn: hex(rand(8)), issued: false, keys: new Map(), pin: '', tries: 5, limit: 0, count: 0 });
+  const cards = {}, icc = [], sam = [];
+  for (const s of STEPS) cards[s.dst] = blank();
+  const kcv = async key => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', key)).slice(0, 3));
+  function usePin(name, pin) {
+    const c = cards[name];
+    if (!c.tries) throw new Error(name + ' 카드의 PIN이 차단되었습니다. 새 가상 카드로 교체하세요.');
+    if (c.pin !== pin) { c.tries--; throw new Error(name + ' PIN이 다릅니다. 남은 횟수 ' + c.tries + '회'); }
+    c.tries = 5;
+  }
+  const needIssued = name => { if (!cards[name].issued) throw new Error(name + ' 카드가 아직 발급되지 않았습니다. 앞 단계를 먼저 진행하세요.'); };
+  const needBlank = name => { if (cards[name].issued) throw new Error('이미 발급된 ' + name + ' 카드입니다. 다시 발급하려면 새 가상 카드로 교체하세요.'); };
+  function spend(name) {
+    const c = cards[name];
+    if (c.limit && c.count >= c.limit) throw new Error(name + '의 최대 발급 횟수(' + c.limit + '회)에 도달했습니다.');
+    c.count++;
+  }
+  async function issue(q, line) {
+    const s = STEPS[q.step - 1], to = cards[s.dst], from = s.src && cards[s.src], keys = [];
+    const say = async (k, t) => { line(k, t); await wait(130); };
+    await say('Step', '■ [' + q.step + '] ' + s.title);
+    if (q.step === '1') {
+      if (to.issued) {
+        for (const k of q.kvns) if (to.keys.has(k)) throw new Error('KVN ' + k + ' 키가 이미 있습니다. 발급된 MASTERSAM에는 새 KVN만 추가할 수 있습니다.');
+        if (q.testKey) throw new Error('발급된 MASTERSAM에는 테스트 키를 지정할 수 없습니다.');
+        usePin('MASTERSAM', q.pin);
+      }
+      for (const k of q.kvns) {
+        const key = q.testKey ? Uint8Array.from(q.testKey.match(/../g), x => parseInt(x, 16)) : rand(16);
+        to.keys.set(k, key);
+        keys.push({ kvn: k, kcv: await kcv(key) });
+        await say('Info', '    ' + (q.testKey ? '테스트 키 저장' : '카드 안에서 키 생성') + ' · KVN ' + k + ' · KCV ' + keys[keys.length - 1].kcv);
+      }
+      if (!to.issued) { to.pin = q.pin; to.issued = true; await say('Info', '    PIN 설정 · 운영 상태로 전환'); }
+      for (const k of keys) sam.unshift([stamp(), 'KEY 생성', to.sn, 'MASTERSAM', to.sn, k.kvn, k.kcv]);
+      return { keys };
+    }
+    needIssued(s.src);
+    needBlank(s.dst);
+    if (q.step === '4') {
+      if (!from.keys.has(q.kvn)) throw new Error('PERSAM_ICC에 KVN ' + q.kvn + ' 키가 없습니다. 보유한 KVN: ' + [...from.keys.keys()].join(', '));
+      const used = q.uid && icc.find(r => r[0] === q.uid && r[6] === 'ISSUED');
+      if (used && !q.reissue) throw new Error('이미 사용 중인 UID입니다 (사원번호 ' + used[3] + ').');
+      usePin(s.src, q.pin);
+      spend(s.src);
+      if (used) used[6] = 'REVOKED';
+      const uid = q.uid || hex(rand(8));
+      await say('Info', '    UID 할당 · ' + uid);
+      await say('Info', '    상호인증 · PERSAM_ICC ↔ ICC');
+      await say('Info', '    키를 암호화하여 저장 · KVN ' + q.kvn);
+      await say('Info', '    UID 저장 · 개인화 잠금');
+      to.keys.set(q.kvn, from.keys.get(q.kvn));
+      to.issued = true;
+      to.uid = uid;
+      await say('Info', '    발급 검증 · UID 일치');
+      icc.unshift([uid, to.sn, q.kvn, q.emp, q.type, stamp(), 'ISSUED']);
+      return { keys, uid };
+    }
+    usePin(s.src, q.pin);
+    spend(s.src);
+    await say('Info', '    상호인증 · ' + s.src + ' ↔ ' + s.dst);
+    for (const [k, key] of from.keys) {
+      to.keys.set(k, key);
+      keys.push({ kvn: k, kcv: await kcv(key) });
+      await say('Info', '    키를 암호화하여 전달 · KVN ' + k + ' · KCV 일치 ' + keys[keys.length - 1].kcv);
+    }
+    if (q.newPin) { to.pin = q.newPin; to.limit = +q.limit; }
+    to.issued = true;
+    await say('Info', '    운영 상태로 전환');
+    for (const k of keys) sam.unshift([stamp(), 'KEY 전달', from.sn, s.dst, to.sn, k.kvn, k.kcv]);
+    return { keys };
+  }
+  function describe(names, line) {
+    line('Step', '■ 카드 정보 조회');
+    for (const n of names) {
+      const c = cards[n];
+      line('Ok', '● ' + n + ' · ' + (c.issued ? '발급 완료' : '미발급') + ' · SN ' + c.sn + (c.keys.size ? ' · KVN ' + [...c.keys.keys()].join(', ') : '')
+        + (c.pin ? ' · 발급 횟수 ' + c.count + ' / ' + (c.limit || '무제한') + ' · PIN 잔여 ' + c.tries + '회' : ''));
+    }
+  }
+  return { issue, describe, history: () => ({ icc, sam }), renew: n => { cards[n] = blank(); }, issued: n => cards[n].issued };
+})();
+
+/* ---------- 실제 카드 ----------
+   이 PC의 연결 프로그램이 카드와 통신한다. 연결 프로그램이 연 페이지에서만 쓸 수 있다. */
+const BRIDGE = '8766', LOCAL = location.hostname === 'localhost' && location.port === BRIDGE;
+const link = { on: false, ws: null, id: 0, wait: new Map(), last: {}, names: [] };
+const store = {
+  get(k) { try { return localStorage.getItem('ac.issue.' + k) || ''; } catch (e) { return ''; } },
+  set(k, v) { try { localStorage.setItem('ac.issue.' + k, v); } catch (e) { /* 저장할 수 없으면 이번에만 사용 */ } }
+};
+function call(cmd, args) {
+  return new Promise((ok, no) => {
+    const lost = '연결 프로그램과 연결이 끊겼습니다.' + (cmd === 'issue' ? ' 발급 이력과 카드 상태를 확인하세요.' : '');
+    if (!link.ws || link.ws.readyState !== 1) return no(new Error(lost));
+    const id = ++link.id;
+    link.wait.set(id, m => {
+      if (m && m.log) m.log.forEach(l => addLog(l[1], l[2], l[0]));
+      if (m && m.ok) ok(m); else no(new Error(m ? m.error : lost));
+    });
+    link.ws.send(JSON.stringify({ id, cmd, ...args }));
+  });
+}
+function connect() {
+  if (!LOCAL || !real || link.ws) return;
+  const ws = link.ws = new WebSocket('ws://localhost:' + BRIDGE + '/ac');
+  ws.onmessage = e => { const m = JSON.parse(e.data), f = link.wait.get(m.id); link.wait.delete(m.id); if (f) f(m); };
+  ws.onopen = async () => {
+    try {
+      link.last = (await call('hello')).last;
+      link.names = (await call('readers')).readers;
+      link.on = true;
+      fillReaders();
+      if (!$('history').hidden) loadHistory();
+    } catch (e) { ws.close(); }
+    refresh();
+  };
+  ws.onclose = () => {
+    link.ws = null;
+    link.on = false;
+    const all = [...link.wait.values()];
+    link.wait.clear();
+    all.forEach(f => f(null));
+    refresh();
+    if (real) setTimeout(connect, 2500);
+  };
+}
+function fillReaders() {
+  const s = STEPS[cur];
+  for (const [box, role] of [[$('src-reader'), s.src], [$('dst-reader'), s.dst]]) {
+    if (!role) continue;
+    const sim = '[SIM] ' + role, want = [store.get(role), link.last[role], sim].find(n => n && link.names.includes(n)) || '';
+    box.replaceChildren(new Option('리더를 선택하세요', ''), ...link.names.map(n => new Option(n, n)));
+    box.value = want;
+  }
+}
+setInterval(async () => {
+  if (!link.on || busy) return;
+  try {
+    const n = (await call('readers')).readers;
+    if (n.join('\n') !== link.names.join('\n') && !busy) { link.names = n; fillReaders(); }
+  } catch (e) { /* 끊기면 onclose 에서 다시 연결한다 */ }
+}, 3000);
+
+/* ---------- 화면 ---------- */
+let cur = 0, real = false, busy = false;
+const finished = { virtual: new Set(), real: new Set() };
+
+function status(text, kind) { $('status').textContent = text; $('status').className = kind || ''; }
+function drawCard(el, role, caption, full) {
+  el.className = 'card' + (full ? ' full' : '');
+  el.style.setProperty('--c', role === 'ICC' ? 'var(--icc)' : 'var(--sam)');
+  const t = document.createElement('div'), s = document.createElement('small'), b = document.createElement('b');
+  s.textContent = caption;
+  b.textContent = role;
+  t.append(s, b);
+  el.replaceChildren(t);
+}
+function drawDst() {
+  const s = STEPS[cur], full = !real && virtual.issued(s.dst);
+  drawCard($('dst'), s.dst, full ? '발급된 카드' : cur ? '발급할 카드' : '키를 생성할 카드', full);
+}
+function refresh() {
+  const usable = !real || link.on;
+  $('link').hidden = !real;
+  $('link').classList.toggle('on', link.on);
+  $('link').textContent = link.on ? '카드 리더와 연결됨' : LOCAL ? '연결 프로그램이 실행되지 않음. 이 PC에서 UBV_AC_WebBridge.exe를 실행하세요.'
+    : '실제 카드는 연결 프로그램(UBV_AC_WebBridge.exe) 창의 "발급 페이지 열기"로 연 페이지에서만 발급할 수 있습니다.';
+  $('go').disabled = $('query').disabled = busy || !usable;
+  $('renew').hidden = real;
+  $('renew').disabled = $('next').disabled = busy;
+  $('box').classList.toggle('busy', busy);
+  document.querySelectorAll('.real').forEach(e => { e.hidden = !real; });
+  document.querySelectorAll('#form input,#form select,#nav button,[name=m],.real select').forEach(e => { e.disabled = busy; });
+  for (const id of ['src-reader', 'dst-reader']) $(id).disabled = busy || !link.on;
+  $('m-key').disabled = busy || !$('m-test').checked;
+  $('uid-box').hidden = $('i-auto').checked;
+  $('log-title').textContent = real ? '통신 로그' : '진행 로그';
+  [...$('nav').querySelectorAll('button')].forEach((b, i) => {
+    if (i === ($('history').hidden ? cur : 5)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    b.classList.toggle('done', i < 5 && finished[real ? 'real' : 'virtual'].has(i));
+  });
+}
+function show(n) {
+  const h = n === 5;
+  $('issue').hidden = $('logs').hidden = h;
+  $('history').hidden = !h;
+  const tab = $('nav').querySelectorAll('button')[n];
+  $('nav').scrollTo({ left: tab.offsetLeft - ($('nav').clientWidth - tab.offsetWidth) / 2 });
+  if (h) { refresh(); loadHistory(); return; }
+  cur = n;
+  const s = STEPS[n];
+  $('title').textContent = s.title;
+  $('desc').textContent = s.desc;
+  $('go').textContent = s.action;
+  $('src-slot').hidden = $('flow').hidden = !s.src;
+  if (s.src) drawCard($('src'), s.src, '원본 카드', true);
+  drawDst();
+  $('src-label').textContent = (s.src || '') + ' 리더';
+  $('dst-label').textContent = s.dst + ' 리더';
+  document.querySelectorAll('[data-step]').forEach(e => { e.hidden = !e.dataset.step.split(' ').includes(String(n + 1)); });
+  document.querySelectorAll('.pin').forEach(e => { e.value = ''; });
+  $('next').hidden = true;
+  if (link.on) fillReaders();
+  status('');
+  refresh();
+}
+
+/* ---------- 입력 확인 ---------- */
+function pin(id) {
+  const v = $(id).value;
+  if (!/^[\x20-\x7e]{4,8}$/.test(v)) throw new Error('PIN은 영문과 숫자 4~8자리로 입력하세요.');
+  return v;
+}
+function newPin(a, b) {
+  const v = pin(a);
+  if (v !== $(b).value) throw new Error('PIN과 확인 값이 다릅니다.');
+  return v;
+}
+function kvns(id, max) {
+  const r = [...new Set($(id).value.split(/[,\s]+/).filter(Boolean).map(x => x.toUpperCase().padStart(2, '0')))];
+  if (!r.length || r.length > max || r.some(x => !/^[0-9A-F]{2}$/.test(x) || x === '00' || x === 'FF'))
+    throw new Error(max > 1 ? 'KVN은 01~FE로 1~4개를 입력하세요. 예: 01,02' : 'KVN은 01~FE로 1개만 입력하세요.');
+  return r;
+}
+function hexValue(id, len, name) {
+  const v = $(id).value.trim().toUpperCase();
+  if (v.length !== len || /[^0-9A-F]/.test(v)) throw new Error(name + '는 Hex ' + len + '자리로 입력하세요.');
+  return v;
+}
+function collect() {
+  const s = STEPS[cur], q = { step: String(cur + 1) };
+  if (real) {
+    q.dst = $('dst-reader').value;
+    q.src = s.src ? $('src-reader').value : '';
+    if (s.src && !q.src) throw new Error(s.src + ' 리더를 선택하세요.');
+    if (!q.dst) throw new Error(s.dst + ' 리더를 선택하세요.');
+    if (q.src === q.dst) throw new Error('두 카드의 리더를 서로 다르게 선택하세요.');
+  }
+  if (cur === 0) {
+    q.kvns = kvns('m-kvn', 4);
+    q.kvn = q.kvns.join(',');
+    q.pin = newPin('m-pin', 'm-pin2');
+    if ($('m-test').checked) {
+      q.testKey = hexValue('m-key', 32, '테스트 키');
+      if (q.kvns.length > 1) throw new Error('테스트 키는 KVN 1개로만 지정할 수 있습니다.');
+    }
+  } else if (cur < 3) {
+    q.pin = pin('p-master');
+    q.newPin = newPin('p-pin', 'p-pin2');
+    q.limit = $('p-limit').value.trim();
+    if (!/^\d+$/.test(q.limit) || +q.limit > 4294967295) throw new Error('최대 발급 횟수는 0 이상의 숫자로 입력하세요.');
+  } else if (cur === 3) {
+    q.pin = pin('i-pin');
+    q.kvn = kvns('i-kvn', 1)[0];
+    q.emp = $('i-emp').value.trim();
+    if (!q.emp) throw new Error('사원번호를 입력하세요.');
+    q.type = $('i-type').value;
+    if (!$('i-auto').checked) { q.uid = hexValue('i-uid', 16, 'UID'); q.reissue = $('i-re').checked; }
+  } else q.pin = pin('s-pin');
+  return q;
+}
+
+/* ---------- 실행 ---------- */
+async function work(job) {
+  busy = true;
+  $('next').hidden = true;
+  refresh();
+  try { await job(); }
+  catch (e) { status(e.message, 'bad'); return false; }
+  finally { busy = false; refresh(); }
+  return true;
+}
+async function execute() {
+  if (busy || $('go').disabled) return;
+  const n = cur, s = STEPS[n];
+  let q;
+  try { q = collect(); } catch (e) { status(e.message, 'bad'); return; }
+  if (real) { if (s.src) store.set(s.src, q.src); store.set(s.dst, q.dst); }
+  drawCard($('dst'), s.dst, '발급 중', false);
+  status(real ? '카드와 통신하고 있습니다. 카드를 빼지 마세요.' : '발급하고 있습니다.');
+  const ok = await work(async () => {
+    let r;
+    if (real) [r] = await Promise.all([call('issue', q), wait(700)]);
+    else {
+      try { r = await virtual.issue(q, addLog); }
+      catch (e) { addLog('Error', '● [실패] ' + e.message); throw e; }
+      addLog('Ok', '● ' + s.dst + (n ? ' 발급 완료' : ' 키 생성 완료'));
+    }
+    const info = r.uid ? 'UID ' + r.uid : r.keys.map(k => 'KVN ' + k.kvn + ' (KCV ' + k.kcv + ')').join(', ');
+    status((s.done || s.dst + ' 발급을 마쳤습니다.') + ' ' + info, 'good');
+    finished[real ? 'real' : 'virtual'].add(n);
+  });
+  drawCard($('dst'), s.dst, ok ? '발급 완료' : '발급하지 못함', ok);
+  if (ok) document.querySelectorAll('.pin').forEach(e => { e.value = ''; });
+  $('next').hidden = !ok || n === 4;
+}
+async function query() {
+  const s = STEPS[cur];
+  status('');
+  const ok = await work(async () => {
+    if (!real) return virtual.describe([s.src, s.dst].filter(Boolean), addLog);
+    const readers = [s.src ? $('src-reader').value : '', $('dst-reader').value].filter(Boolean);
+    if (!readers.length) throw new Error('리더를 선택하세요.');
+    await call('describe', { readers });
+  });
+  if (ok) status('카드 정보를 조회했습니다. 결과는 아래 로그에 있습니다.', 'good');
+}
+
+/* ---------- 로그 ---------- */
+function addLog(kind, text, time) {
+  const li = document.createElement('li'), t = document.createElement('time'), d = new Date();
+  t.textContent = time || d.toTimeString().slice(0, 8) + '.' + String(d.getMilliseconds()).padStart(3, '0');
+  li.className = kind;
+  li.append(t, text);
+  const log = $('log');
+  log.append(li);
+  while (log.children.length > 3000) log.firstChild.remove();
+  log.hidden = false;
+  $('log-none').hidden = true;
+  log.scrollTop = log.scrollHeight;
+}
+
+/* ---------- 이력 ---------- */
+const STATE = { ISSUED: ['발급 완료', 'ok'], REVOKED: ['재발급으로 폐기', ''], FAILED: ['발급 실패', 'ng'], NG_CARD: ['카드 불량', 'ng'], RESERVED: ['발급 중단', 'ng'] };
+let rows = { icc: [], sam: [] };
+async function loadHistory() {
+  rows = { icc: [], sam: [] };
+  try {
+    if (!real) rows = virtual.history();
+    else if (link.on) rows = await call('history');
+    drawHistory();
+    if (real && !link.on) $('sum').textContent = '실제 카드의 이력은 연결 프로그램이 연결되면 표시됩니다.';
+  } catch (e) { drawHistory(); $('sum').textContent = e.message; }
+}
+function fillTable(id, list, empty) {
+  const body = $(id);
+  body.replaceChildren();
+  for (const r of list) {
+    const tr = body.insertRow();
+    for (const v of r) { const td = tr.insertCell(); if (Array.isArray(v)) { td.textContent = v[0]; td.className = v[1]; } else td.textContent = v; }
+  }
+  if (!list.length) { const td = body.insertRow().insertCell(); td.colSpan = 7; td.textContent = empty; td.style.color = 'var(--sub)'; }
+}
+function drawHistory() {
+  const q = $('search').value.trim().toUpperCase(), hit = r => !q || r.join(' ').toUpperCase().includes(q);
+  fillTable('icc-rows', rows.icc.filter(hit).map(r => [r[5], r[3], r[4], r[0], r[1], r[2], STATE[r[6]] || [r[6], '']]), q ? '검색 결과가 없습니다' : '발급한 ICC 카드가 없습니다');
+  fillTable('sam-rows', rows.sam.filter(hit).map(r => [r[0], r[1], r[3], r[4], r[2], r[5], r[6]]), q ? '검색 결과가 없습니다' : 'SAM 키 이력이 없습니다');
+  $('sum').textContent = (real ? '' : '가상 카드 · ') + '사용 중인 ICC 카드 ' + rows.icc.filter(r => r[6] === 'ISSUED').length + '매 · 전체 기록 ' + rows.icc.length + '건';
+}
+
+/* ---------- 시작 ---------- */
+[...STEPS.map(s => s.title), '발급 이력'].forEach((t, i) => {
+  if (i === 5) $('nav').append(document.createElement('hr'));
+  const b = document.createElement('button'), n = document.createElement('i');
+  b.type = 'button';
+  n.textContent = i < 5 ? i + 1 : '≡';
+  b.append(n, t);
+  b.addEventListener('click', () => show(i));
+  $('nav').append(b);
+});
+function setMode(m) {
+  real = m === 'real';
+  if (real) connect(); else if (link.ws) link.ws.close();
+  show($('history').hidden ? cur : 5);
+}
+$('mode').addEventListener('change', e => setMode(e.target.value));
+$('go').addEventListener('click', execute);
+$('next').addEventListener('click', () => show(cur + 1));
+$('query').addEventListener('click', query);
+$('renew').addEventListener('click', () => {
+  const d = STEPS[cur].dst;
+  virtual.renew(d);
+  finished.virtual.delete(cur);
+  show(cur);
+  status('발급 전 ' + d + ' 카드로 교체했습니다.', 'good');
+});
+for (const id of ['m-test', 'i-auto']) $(id).addEventListener('change', refresh);
+$('form').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input:not([type=checkbox])')) execute(); });
+$('brief').addEventListener('change', e => { $('log').classList.toggle('brief', e.target.checked); $('log').scrollTop = $('log').scrollHeight; });
+$('clear').addEventListener('click', () => { $('log').replaceChildren(); $('log').hidden = true; $('log-none').hidden = false; });
+$('copy').addEventListener('click', async () => {
+  const t = [...$('log').children].filter(l => l.offsetParent).map(l => l.firstChild.textContent + ' ' + l.lastChild.textContent).join('\r\n');
+  if (!t) return;
+  try { await navigator.clipboard.writeText(t); $('copy').textContent = '복사됨'; }
+  catch (e) { $('copy').textContent = '복사 실패'; }
+  setTimeout(() => { $('copy').textContent = '복사'; }, 1500);
+});
+$('search').addEventListener('input', drawHistory);
+addEventListener('beforeunload', e => { if (busy && real) e.preventDefault(); });
+if (LOCAL) document.querySelector('[name=m][value=real]').checked = true;
+setMode(document.querySelector('[name=m]:checked').value);
+if (!window.crypto || !crypto.subtle) { $('go').disabled = true; status('이 브라우저에서는 시연할 수 없습니다. https 주소로 열어 주세요.', 'bad'); }
+</script>
+</body>
+</html>
