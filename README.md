@@ -1,5 +1,7 @@
 # UBIVELOX 출입통제 웹 시연
 
+리더기 브릿지 실행파일을 우선 다운로드하여 실행해주세요. (UBV_AC_WebBridge.exe)
+
 시연 주소: https://byungku.github.io/Access-Control/
 
 - `index.html` 출입 시연
